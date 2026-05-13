@@ -1,0 +1,402 @@
+<!-- ========================================
+     COLLAPSIBLE SECTIONS & ZOOM CONTROLS
+     Ye code header ke just baad add karein
+     ======================================== -->
+
+<!-- Zoom & Text Size Controls - Floating on Right Side -->
+<div style="position: fixed; top: 120px; right: 20px; z-index: 1000; background: white; padding: 15px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+    <div style="text-align: center; margin-bottom: 10px;">
+        <strong style="font-size: 14px; color: #333;">🔍 Zoom Control</strong>
+    </div>
+    
+    <!-- Zoom Buttons -->
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
+        <button onclick="zoomPage(50)" style="background: #ef4444; color: white; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px;">
+            50% 🔍
+        </button>
+        <button onclick="zoomPage(75)" style="background: #f59e0b; color: white; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px;">
+            75% 🔍
+        </button>
+        <button onclick="zoomPage(100)" style="background: #10b981; color: white; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px;">
+            100% ✅
+        </button>
+        <button onclick="zoomPage(150)" style="background: #3b82f6; color: white; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px;">
+            150% 🔍
+        </button>
+        <button onclick="zoomPage(200)" style="background: #8b5cf6; color: white; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px;">
+            200% 🔍
+        </button>
+        <button onclick="zoomPage(300)" style="background: #ec4899; color: white; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px;">
+            300% 🔍
+        </button>
+        <button onclick="zoomPage(500)" style="background: #dc2626; color: white; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px;">
+            500% 🔍🔍
+        </button>
+    </div>
+
+    <hr style="border: 1px solid #e5e7eb; margin: 15px 0;">
+
+    <!-- Text Size Controls -->
+    <div style="text-align: center; margin-bottom: 10px;">
+        <strong style="font-size: 14px; color: #333;">📝 Text Size</strong>
+    </div>
+    
+    <div style="display: flex; gap: 8px;">
+        <button onclick="changeTextSize('decrease')" style="background: #ef4444; color: white; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 18px; flex: 1;">
+            ➖
+        </button>
+        <button onclick="changeTextSize('reset')" style="background: #10b981; color: white; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; flex: 1;">
+            Reset
+        </button>
+        <button onclick="changeTextSize('increase')" style="background: #3b82f6; color: white; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 18px; flex: 1;">
+            ➕
+        </button>
+    </div>
+
+    <div id="currentSize" style="text-align: center; margin-top: 10px; font-size: 11px; color: #666;">
+        Current: 100%
+    </div>
+</div>
+
+<!-- Auto-Hide Toggle Button - Floating on Left Side -->
+<div style="position: fixed; top: 120px; left: 20px; z-index: 1000;">
+    <button onclick="toggleAllSections()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 25px; border: none; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 10px;">
+        <span id="toggleIcon">👁️</span>
+        <span id="toggleText">Hide All Sections</span>
+    </button>
+</div>
+
+<!-- ========================================
+     JAVASCRIPT FUNCTIONS
+     Ye code </body> tag se pehle add karein
+     ======================================== -->
+
+<script>
+// ============================================
+// ZOOM CONTROL FUNCTIONS
+// ============================================
+
+let currentZoom = 100;
+
+function zoomPage(percentage) {
+    currentZoom = percentage;
+    document.body.style.zoom = percentage + '%';
+    
+    // Show notification
+    showNotification(`🔍 Zoom: ${percentage}%`);
+}
+
+// ============================================
+// TEXT SIZE CONTROL FUNCTIONS
+// ============================================
+
+let currentTextSize = 100;
+
+function changeTextSize(action) {
+    if (action === 'increase') {
+        currentTextSize += 10;
+        if (currentTextSize > 500) currentTextSize = 500;
+    } else if (action === 'decrease') {
+        currentTextSize -= 10;
+        if (currentTextSize < 50) currentTextSize = 50;
+    } else if (action === 'reset') {
+        currentTextSize = 100;
+    }
+
+    // Apply to body
+    document.body.style.fontSize = currentTextSize + '%';
+    
+    // Update display
+    document.getElementById('currentSize').innerText = `Current: ${currentTextSize}%`;
+    
+    // Show notification
+    showNotification(`📝 Text Size: ${currentTextSize}%`);
+}
+
+// ============================================
+// AUTO-HIDE SECTIONS FUNCTIONS
+// ============================================
+
+let sectionsHidden = false;
+
+function toggleAllSections() {
+    const sections = document.querySelectorAll('section');
+    const toggleText = document.getElementById('toggleText');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (!sectionsHidden) {
+        // Hide all sections
+        sections.forEach(section => {
+            section.style.maxHeight = '0';
+            section.style.overflow = 'hidden';
+            section.style.transition = 'max-height 0.5s ease-out, opacity 0.5s ease-out';
+            section.style.opacity = '0';
+        });
+        
+        toggleText.innerText = 'Show All Sections';
+        toggleIcon.innerText = '👁️‍🗨️';
+        sectionsHidden = true;
+        
+        showNotification('✅ All sections hidden - Page is clean now!');
+    } else {
+        // Show all sections
+        sections.forEach(section => {
+            section.style.maxHeight = 'none';
+            section.style.opacity = '1';
+        });
+        
+        toggleText.innerText = 'Hide All Sections';
+        toggleIcon.innerText = '👁️';
+        sectionsHidden = false;
+        
+        showNotification('✅ All sections visible now!');
+    }
+}
+
+// Individual section toggle (add data-section attribute to each section)
+function toggleSection(sectionId) {
+    const section = document.getElementById(sectionId);
+    const button = event.target;
+    
+    if (section.style.maxHeight === '0px' || section.style.maxHeight === '') {
+        section.style.maxHeight = section.scrollHeight + 'px';
+        section.style.opacity = '1';
+        button.innerHTML = button.innerHTML.replace('▶', '▼');
+    } else {
+        section.style.maxHeight = '0';
+        section.style.opacity = '0';
+        button.innerHTML = button.innerHTML.replace('▼', '▶');
+    }
+}
+
+// ============================================
+// NOTIFICATION FUNCTION
+// ============================================
+
+function showNotification(message) {
+    // Remove existing notification if any
+    const existing = document.getElementById('zoomNotification');
+    if (existing) existing.remove();
+    
+    // Create notification
+    const notification = document.createElement('div');
+    notification.id = 'zoomNotification';
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 30px;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 16px;
+        z-index: 10000;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        animation: slideDown 0.3s ease-out;
+    `;
+    notification.innerText = message;
+    
+    document.body.appendChild(notification);
+    
+    // Remove after 2 seconds
+    setTimeout(() => {
+        notification.style.animation = 'slideUp 0.3s ease-out';
+        setTimeout(() => notification.remove(), 300);
+    }, 2000);
+}
+
+// Add CSS animation
+const style = document.createElement('style');
+style.innerHTML = `
+    @keyframes slideDown {
+        from {
+            transform: translateX(-50%) translateY(-100px);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideUp {
+        from {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(-50%) translateY(-100px);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+
+// ============================================
+// SECTION HEADER COLLAPSIBLE BUTTONS
+// ============================================
+
+// Auto-add collapse buttons to all section headers
+document.addEventListener('DOMContentLoaded', function() {
+    const sections = document.querySelectorAll('section');
+    
+    sections.forEach((section, index) => {
+        const heading = section.querySelector('h2, h3');
+        if (heading) {
+            // Create collapse button
+            const collapseBtn = document.createElement('button');
+            collapseBtn.innerHTML = '▼';
+            collapseBtn.style.cssText = `
+                background: #3b82f6;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 35px;
+                height: 35px;
+                margin-left: 15px;
+                cursor: pointer;
+                font-size: 14px;
+                transition: all 0.3s ease;
+                vertical-align: middle;
+            `;
+            
+            collapseBtn.onclick = function(e) {
+                e.preventDefault();
+                const content = section.querySelector('.collapsible-content') || section;
+                
+                if (content.style.maxHeight === '0px') {
+                    content.style.maxHeight = 'none';
+                    content.style.opacity = '1';
+                    collapseBtn.innerHTML = '▼';
+                    collapseBtn.style.background = '#3b82f6';
+                } else {
+                    content.style.maxHeight = '0';
+                    content.style.opacity = '0';
+                    content.style.overflow = 'hidden';
+                    collapseBtn.innerHTML = '▶';
+                    collapseBtn.style.background = '#ef4444';
+                }
+            };
+            
+            heading.appendChild(collapseBtn);
+        }
+    });
+});
+
+// ============================================
+// KEYBOARD SHORTCUTS
+// ============================================
+
+document.addEventListener('keydown', function(e) {
+    // Ctrl + Plus = Increase text
+    if (e.ctrlKey && e.key === '+') {
+        e.preventDefault();
+        changeTextSize('increase');
+    }
+    
+    // Ctrl + Minus = Decrease text
+    if (e.ctrlKey && e.key === '-') {
+        e.preventDefault();
+        changeTextSize('decrease');
+    }
+    
+    // Ctrl + 0 = Reset
+    if (e.ctrlKey && e.key === '0') {
+        e.preventDefault();
+        changeTextSize('reset');
+        zoomPage(100);
+    }
+    
+    // Ctrl + H = Toggle all sections
+    if (e.ctrlKey && e.key === 'h') {
+        e.preventDefault();
+        toggleAllSections();
+    }
+});
+
+// ============================================
+// SAVE PREFERENCES TO LOCALSTORAGE
+// ============================================
+
+// Save zoom and text size
+function savePreferences() {
+    localStorage.setItem('userZoom', currentZoom);
+    localStorage.setItem('userTextSize', currentTextSize);
+}
+
+// Load preferences on page load
+function loadPreferences() {
+    const savedZoom = localStorage.getItem('userZoom');
+    const savedTextSize = localStorage.getItem('userTextSize');
+    
+    if (savedZoom) {
+        zoomPage(parseInt(savedZoom));
+    }
+    
+    if (savedTextSize) {
+        currentTextSize = parseInt(savedTextSize);
+        document.body.style.fontSize = currentTextSize + '%';
+        document.getElementById('currentSize').innerText = `Current: ${currentTextSize}%`;
+    }
+}
+
+// Load on page ready
+window.addEventListener('load', loadPreferences);
+
+// Save on change
+window.addEventListener('beforeunload', savePreferences);
+
+console.log('✅ Zoom & Collapse features loaded!');
+console.log('📌 Keyboard shortcuts:');
+console.log('   Ctrl + Plus  = Increase text');
+console.log('   Ctrl + Minus = Decrease text');
+console.log('   Ctrl + 0     = Reset all');
+console.log('   Ctrl + H     = Toggle sections');
+</script>
+
+<!-- ========================================
+     USAGE INSTRUCTIONS
+     ======================================== -->
+
+<!--
+HOW TO USE:
+
+1. ZOOM CONTROL:
+   - Click buttons: 50%, 75%, 100%, 150%, 200%, 300%, 500%
+   - Entire page zooms in/out
+   - Preference saved automatically
+
+2. TEXT SIZE CONTROL:
+   - Click ➖ to decrease (minimum 50%)
+   - Click ➕ to increase (maximum 500%)
+   - Click "Reset" to return to 100%
+   - Shows current size below buttons
+
+3. HIDE/SHOW SECTIONS:
+   - Click "Hide All Sections" button (left side)
+   - All sections collapse - clean page view
+   - Click again to show all
+   - Each section header also has collapse button (▼/▶)
+
+4. KEYBOARD SHORTCUTS:
+   - Ctrl + Plus (+) = Increase text
+   - Ctrl + Minus (-) = Decrease text
+   - Ctrl + 0 = Reset everything to 100%
+   - Ctrl + H = Toggle all sections
+
+5. AUTO-SAVE:
+   - Your zoom & text size preferences save automatically
+   - Next time page loads, same settings apply
+
+FEATURES:
+✅ Smooth animations
+✅ Visual notifications
+✅ Keyboard shortcuts
+✅ Auto-save preferences
+✅ Individual section collapse
+✅ Clean, professional UI
+✅ Mobile responsive
+
+-->
